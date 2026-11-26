@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}DJ Messages — Vice Signal 99.6{% endblock %}
+{% block content %}
+<section class="panel">
+  <h1>DJ Message Wall</h1>
+  <p class="tagline">Leave a message for Ghostwave. Maybe tonight's the night they answer.</p>
+
+  <form method="POST" class="message-form">
+    <input type="text" name="name" placeholder="Your handle" maxlength="60" required>
+    <textarea name="message" placeholder="Your message..." maxlength="280" required></textarea>
+    <button class="btn-neon" type="submit">Send to the Signal</button>
+  </form>
+
+  <div class="message-wall">
+    {% for m in messages %}
+    <div class="message-card">
+      <span class="message-time">{{ m.ts }}</span>
+      <strong>{{ m.name }}</strong>
+      <p>{{ m.message }}</p>
+    </div>
+    {% else %}
+    <p class="hint-text">No messages yet. Static hangs heavy over the wire.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

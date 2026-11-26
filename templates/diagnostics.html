@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Signal Diagnostics — Vice Signal 99.6{% endblock %}
+{% block content %}
+<section class="panel">
+  <h1>Signal Diagnostics</h1>
+  <p class="tagline">Internal engineering log. Last synced moments before the signal dropped.</p>
+
+  <div class="log-box">
+    <pre>
+[22:59:58] transmitter heartbeat OK
+[23:00:01] scheduler: queued block "Dead Air Block" ({{ tx_id }})
+[23:00:02] caption-engine: rendering caption via /transmission/preview
+[23:00:02] caption-engine: template render completed in 4ms
+[23:00:03] transmitter: signal lost mid-broadcast
+[23:00:03] scheduler: fallback to static loop
+[23:00:04] note (engineer): preview tool renders raw caption text server-side,
+           same engine used by the live ticker. remember -- unescaped tags
+           pass straight into the template. do NOT paste untrusted captions
+           into prod until this is patched.
+[23:00:09] archive: transmission {{ tx_id }} written to disk, awaiting recovery
+    </pre>
+  </div>
+  <p class="hint-text">Whatever interrupted the 00:30 block appears tied to the caption preview tool. The archived transmission itself was never served over the network.</p>
+</section>
+{% endblock %}

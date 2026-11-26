@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Vice Signal 99.6{% endblock %}</title>
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<div class="scanlines"></div>
+<header class="station-header">
+  <a href="/" class="brand">
+    <span class="brand-freq">99.6</span>
+    <span class="brand-name">VICE SIGNAL</span>
+  </a>
+  <nav class="station-nav">
+    <a href="/">Player</a>
+    <a href="/schedule">Schedule</a>
+    <a href="/dj-messages">DJ Messages</a>
+    <a href="/transmission/preview">Transmission Preview</a>
+    <a href="/diagnostics">Signal Diagnostics</a>
+  </nav>
+  <div class="onair-badge" id="onair-badge">DEAD AIR</div>
+</header>
+
+<main class="content">
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="station-footer">
+  <p>Vice Signal 99.6 &mdash; Broadcasting from somewhere in Leonida. Est. 2026.</p>
+</footer>
+<script src="/static/js/visualizer.js"></script>
+</body>
+</html>

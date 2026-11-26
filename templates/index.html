@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Vice Signal 99.6 — Dead Air{% endblock %}
+{% block content %}
+<section class="player-panel">
+  <h1 class="glitch">VICE SIGNAL 99.6</h1>
+  <p class="tagline">At 99.6 MHz, Vice City never sleeps.</p>
+
+  <div class="radio-unit">
+    <div class="radio-screen">
+      <canvas id="visualizer" width="600" height="120"></canvas>
+      <div class="radio-status" id="radio-status">Signal unavailable. Retrying...</div>
+    </div>
+    <div class="radio-controls">
+      <button class="btn-neon" id="retryBtn">RETRY SIGNAL</button>
+      <span class="freq-display">99.6 MHz</span>
+    </div>
+  </div>
+
+  <div class="upcoming">
+    <h2>Up Next</h2>
+    <ul>
+      {% for slot in schedule %}
+      <li><span class="slot-time">{{ slot.time }}</span> — {{ slot.slot }} <span class="slot-dj">({{ slot.dj }})</span></li>
+      {% endfor %}
+    </ul>
+    <p><a href="/schedule">Full broadcast schedule &rarr;</a></p>
+  </div>
+</section>
+{% endblock %}

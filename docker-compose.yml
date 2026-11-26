@@ -1,0 +1,7 @@
+services:
+  vice-signal:
+    build: .
+    container_name: vice-signal-99-6
+    ports:
+      - "5000:5000"
+    restart: unless-stopped

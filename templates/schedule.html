@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Broadcast Schedule — Vice Signal 99.6{% endblock %}
+{% block content %}
+<section class="panel">
+  <h1>Broadcast Schedule</h1>
+  <table class="schedule-table">
+    <thead>
+      <tr><th>Time</th><th>Slot</th><th>DJ</th><th>Note</th></tr>
+    </thead>
+    <tbody>
+      {% for slot in schedule %}
+      <tr class="{{ 'row-unknown' if slot.dj == 'UNKNOWN' else '' }}">
+        <td>{{ slot.time }}</td>
+        <td>{{ slot.slot }}</td>
+        <td>{{ slot.dj }}</td>
+        <td>{{ slot.note }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="hint-text">The 00:30 block was scheduled but never aired. Station engineering keeps a diagnostics log for interrupted broadcasts.</p>
+</section>
+{% endblock %}
