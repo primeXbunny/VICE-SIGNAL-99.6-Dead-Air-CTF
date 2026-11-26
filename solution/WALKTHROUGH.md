@@ -81,7 +81,7 @@ renders the contents of `challenge/flag.txt` directly into the ticker
 preview output — recovering the hidden transmission:
 
 ```
-ARC{dead_air_vice_signal_996}
+ARC{dead_air_vice_signal_996_52bb5c9b44ebd859}
 ```
 
 ### Example curl
@@ -96,5 +96,5 @@ Look for `ARC{...}` in the rendered ticker output HTML.
 ## Flag
 
 ```
-ARC{dead_air_vice_signal_996}
+ARC{dead_air_vice_signal_996_52bb5c9b44ebd859}
 ```

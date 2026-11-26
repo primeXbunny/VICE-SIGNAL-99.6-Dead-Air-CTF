@@ -77,5 +77,5 @@ python solution/solve.py http://localhost:5000
 This should print:
 
 ```
-ARC{dead_air_vice_signal_996}
+ARC{dead_air_vice_signal_996_52bb5c9b44ebd859}
 ```

@@ -20,7 +20,7 @@ SSTI_PAYLOAD = (
     "{% endfor %}"
 )
 
-EXPECTED_FLAG = "ARC{dead_air_vice_signal_996}"
+EXPECTED_FLAG = "ARC{dead_air_vice_signal_996_52bb5c9b44ebd859}"
 
 
 @pytest.fixture
