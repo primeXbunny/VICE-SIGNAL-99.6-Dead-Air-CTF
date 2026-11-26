@@ -13,17 +13,18 @@ atmosphere of GTA VI / Vice City / Leonida.
 ## Project structure
 
 ```
-challenge/            Everything needed to deploy the public challenge
+challenge/            Organizer-hosted deployment. Players never see this
+                       folder — they only reach the running website.
   Dockerfile
   docker-compose.yml
   .dockerignore
+  .env.example         Template for the real .env (copy it, see below)
   requirements.txt
   app.py              Flask application (routes, SSTI vulnerability)
   templates/           Jinja2 HTML templates
   static/              Vice City-styled CSS/JS
-  flag.txt             The flag (only reachable by exploiting the SSTI)
-  description.md       Player-facing story/objective (the challenge brief)
-  hints.md             Player-facing hints, in increasing order of detail
+  description.md       Story/objective brief (you may share this with players)
+  hints.md             Hints, in increasing order of detail (optional to share)
 
 walkthrough/          Organizer-only — do NOT hand this to players
   WALKTHROUGH.md       Full, creative, step-by-step A-to-Z solve guide
@@ -34,13 +35,27 @@ tests/                Automated pytest suite that verifies the intended
 README.md             This file
 ```
 
-## Deploying the challenge
+## How the flag is handled
 
-Everything players/organizers need to stand up the challenge lives in
-`challenge/`:
+Players never receive the Dockerfile, source, or any challenge file — the
+organizer builds and hosts one container, and every player attacks the same
+live site over the network. Because of that, the flag is kept out of the
+repository entirely and only ever exists:
+
+1. In `challenge/.env` (gitignored — never commit this), which you create
+   locally from `challenge/.env.example`.
+2. Baked into the built image at `challenge/flag.txt` via a Docker build
+   arg — there is no flag file sitting in the source tree itself, so even
+   someone who got hold of the `challenge/` folder couldn't just read it;
+   it only exists inside the already-built container, reachable solely by
+   exploiting the SSTI.
+
+## Deploying the challenge (organizer)
 
 ```bash
 cd challenge
+cp .env.example .env
+# edit .env and set CTF_FLAG to the real flag
 docker compose up --build -d
 ```
 
@@ -62,30 +77,41 @@ docker compose down
   and has no access to the host filesystem, Docker socket, or privileged
   capabilities.
 - The vulnerability (Jinja2 SSTI via `render_template_string`) is confined to
-  this container. The flag file lives at `challenge/flag.txt` and is copied
-  into the image at `/app/challenge/flag.txt`. It's never loaded into app
-  config, session, or any normal page — it's only reachable by exploiting the
-  SSTI to execute a command on the container's own filesystem.
-- The flag itself (`ARC{dead_air_vice_signal_996_<random hex>}`) includes a
-  random token generated with `secrets.token_hex`, so it can't be guessed
-  from the story or source — only recovered by actually exploiting the bug.
+  this container. The flag only reaches disk (`/app/challenge/flag.txt`)
+  inside the built image — it's never loaded into app config, session, or
+  any normal page, and it's never a plaintext file in the source tree.
+- `challenge/.env` is gitignored — double-check `git status` before pushing
+  to make sure it was never staged.
+- **Do not export or share the built image or container** (`docker save`,
+  `docker commit`, pushing it to a registry players can pull). The flag is
+  passed as a Docker build arg, which means it's visible to anyone who can
+  run `docker history --no-trunc` against the image, or inspect the build
+  cache/host. This is fine for the intended setup — you build and host the
+  container yourself, players only ever reach it over HTTP — but it is not
+  safe to hand the image itself to anyone.
 - Rebuild from a clean state before an event (`docker compose down && docker
   compose up --build -d`, from inside `challenge/`) to confirm there's no
   leftover state between runs.
 
 ## Running the automated tests
 
+The test suite builds the flag from an environment variable too, so it
+matches the same "no flag file in the source tree" model:
+
 ```bash
 pip install -r challenge/requirements.txt pytest
-python -m pytest tests/
+CTF_FLAG='ARC{dead_air_vice_signal_996_52bb5c9b44ebd859}' python -m pytest tests/
 ```
 
 ## Verifying the solve path against a running container
 
 ```bash
-cd challenge && docker compose up --build -d && cd ..
+cd challenge
+cp .env.example .env   # set the real CTF_FLAG first
+docker compose up --build -d
+cd ..
 pip install requests
 python walkthrough/solve.py http://localhost:5000
 ```
 
-This should print the flag from `challenge/flag.txt`.
+This should print the flag you set in `challenge/.env`.

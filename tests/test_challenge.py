@@ -1,13 +1,24 @@
 """
 Automated tests for VICE SIGNAL 99.6: DEAD AIR.
 
-Run with: python -m pytest tests/
+The flag is never committed to the repo -- it only ever exists on disk once
+baked into a build (via the CTF_FLAG build arg / .env in challenge/) or, for
+this local test run, written to challenge/flag.txt from the CTF_FLAG
+environment variable by the fixture below. This mirrors how the real
+deployment works: no flag.txt sitting in source control.
+
+Run with:
+    CTF_FLAG='ARC{some_test_flag}' python -m pytest tests/
+(falls back to a default test flag if CTF_FLAG is unset)
 """
 import os
 import sys
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(REPO_ROOT, "challenge"))
+CHALLENGE_DIR = os.path.join(REPO_ROOT, "challenge")
+FLAG_PATH = os.path.join(CHALLENGE_DIR, "flag.txt")
+
+sys.path.insert(0, CHALLENGE_DIR)
 
 import pytest
 
@@ -21,7 +32,23 @@ SSTI_PAYLOAD = (
     "{% endfor %}"
 )
 
-EXPECTED_FLAG = "ARC{dead_air_vice_signal_996_52bb5c9b44ebd859}"
+EXPECTED_FLAG = os.environ.get(
+    "CTF_FLAG", "ARC{dead_air_vice_signal_996_52bb5c9b44ebd859}"
+)
+
+
+@pytest.fixture(scope="module", autouse=True)
+def flag_file():
+    """Write the flag to disk for the duration of the test run, then remove
+    it -- the repo itself never ships a committed flag.txt."""
+    os.makedirs(CHALLENGE_DIR, exist_ok=True)
+    with open(FLAG_PATH, "w") as f:
+        f.write(EXPECTED_FLAG + "\n")
+    try:
+        yield
+    finally:
+        if os.path.exists(FLAG_PATH):
+            os.remove(FLAG_PATH)
 
 
 @pytest.fixture
@@ -79,14 +106,3 @@ def test_ssti_exploit_recovers_flag(client):
     resp = client.post("/transmission/preview", data={"caption": SSTI_PAYLOAD})
     assert resp.status_code == 200
     assert EXPECTED_FLAG.encode() in resp.data
-
-
-def test_flag_file_exists_on_disk():
-    flag_path = os.path.join(
-        os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-        "challenge",
-        "flag.txt",
-    )
-    assert os.path.exists(flag_path)
-    with open(flag_path) as f:
-        assert f.read().strip() == EXPECTED_FLAG
