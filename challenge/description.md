@@ -25,8 +25,8 @@ happened and recover the missing transmission.
 ## Objective
 
 Investigate the Vice Signal 99.6 website, find the feature responsible for
-the outage, exploit the vulnerability in how it processes content, and
-recover the hidden transmission containing the flag.
+the outage, exploit how it loads archived transmissions, and recover the one
+real master transmission containing the flag.
 
 ## Difficulty Notes
 
@@ -35,6 +35,11 @@ that solves it — you'll need to read the site carefully, find the right
 feature, confirm how it behaves, and build an exploit from there. Nothing
 here requires more than a browser and curl/Burp, but it does require
 following the trail.
+
+**Heads-up:** not everything shaped like `ARC{...}` is the flag. The station
+is littered with look-alike placeholder tokens; only the real master
+transmission counts. If a flag turned up without any real effort, it's a
+decoy — keep digging.
 
 ## Submission
 

@@ -3,3 +3,13 @@ __pycache__/
 .dockerignore
 .env
 .env.example
+flag.txt
+flag
+FLAG.txt
+.flag
+secret.txt
+admin/
+backup/
+vault/
+challenge/
+tapes/flag.txt

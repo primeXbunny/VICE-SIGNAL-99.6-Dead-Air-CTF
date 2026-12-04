@@ -4,34 +4,39 @@ Hints are listed in order of increasing specificity. Use only as many as you nee
 
 ## Hint 1 (Reconnaissance)
 The homepage says the signal is unavailable, but the rest of the station still
-works fine. Walk through every page in the nav bar — schedule, DJ messages,
-transmission preview, diagnostics — before looking for bugs anywhere.
+works. Walk every page in the nav bar — schedule, DJ messages, transmission
+archive, diagnostics — before looking for bugs anywhere.
 
 ## Hint 2 (Diagnostics)
 The Signal Diagnostics page is an engineering log, not decoration. Read it
-carefully — it tells you which tool was in use right before the signal
-dropped, and what that tool does with the text it's given.
+carefully — it tells you which tool was in use right before the signal dropped,
+what that tool does with the input it's given, and an important warning about
+"placeholder" files left lying around.
 
 ## Hint 3 (The tool itself)
-The Transmission Preview tool says it supports "basic text styling only" and
-claims unrecognized tags are rejected. Don't take that at face value — test
-what actually happens when you submit something that isn't HTML at all, like
-`{{ 7*7 }}`.
+The Transmission Archive plays back a tape **by name**. Think about what the
+server has to do with that name to read the tape off disk. What happens if the
+name isn't a real tape — what if it's a path to somewhere else?
 
 ## Hint 4 (Confirming the bug)
-If a caption containing `{{ 7*7 }}` renders as `49` instead of showing the
-literal text, the caption is being evaluated as a server-side template, not
-just displayed. That's Server-Side Template Injection (SSTI) in a Flask/Jinja2
-app.
+The tape name is never sanitised, so `../` escapes the archive directory. This
+is a path-traversal / arbitrary file read. Try reading something you know
+exists, e.g. `?tape=../../../../etc/passwd`, to confirm.
 
-## Hint 5 (From injection to impact)
-Jinja2 SSTI in Python can be escalated well past text substitution. Classic
-object-chain payloads (walking `__class__`, `__mro__`, `__subclasses__()`)
-can reach builtins and, from there, OS-level access — enough to read a file
-sitting in the application's own directory.
+## Hint 5 (Don't trust the easy flag)
+Your first instinct is to read `../flag.txt` (or `challenge/flag.txt`,
+`secret.txt`, …). Those files exist — and every one of them is a **decoy** in
+the real flag's exact format. Submitting one will be rejected. The diagnostics
+log already warned you the web-root flag files are placeholders, not the master.
 
-## Hint 6 (Where to look once you have execution)
-The diagnostics log mentions an "archived transmission ... written to disk."
-Once you can execute arbitrary Python/OS commands through the template
-engine, look for that archive near the application code itself (the
-`challenge/` directory holds it).
+## Hint 6 (Where the real flag actually lives)
+The real "master transmission" is sealed in an operator vault at a path that is
+**not** in any public listing. The only place that path is written down is the
+archive player's own configuration — i.e. the application source. Use the file
+read you already have to read the app's source code and find where the master
+archive path is set.
+
+## Hint 7 (Putting it together)
+Read `?tape=../app.py`, find the `MASTER_ARCHIVE` constant (it points at
+`vault/<something>/…`), then read that exact path through the same traversal
+bug. That file holds the one real flag.

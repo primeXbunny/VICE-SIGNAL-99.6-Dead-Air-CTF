@@ -5,3 +5,15 @@ __pycache__/
 
 # Real flag value -- never commit this. Only challenge/.env.example is tracked.
 challenge/.env
+
+# Runtime-planted flag artifacts (decoys + real vault) -- never commit.
+challenge/flag.txt
+challenge/flag
+challenge/FLAG.txt
+challenge/.flag
+challenge/secret.txt
+challenge/admin/
+challenge/backup/
+challenge/vault/
+challenge/challenge/
+challenge/tapes/flag.txt

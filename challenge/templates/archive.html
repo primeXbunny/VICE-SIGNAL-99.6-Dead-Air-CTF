@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Transmission Archive — Vice Signal 99.6{% endblock %}
+{% block content %}
+<section class="panel">
+  <h1>Transmission Archive</h1>
+  <p class="tagline">Replay an archived broadcast tape. Enter a tape name, or pick one from the reel below.</p>
+
+  <form class="message-form" onsubmit="playTape(event)">
+    <label for="tape">Tape name</label>
+    <input type="text" id="tape" name="tape" placeholder="e.g. static_hours.txt" autocomplete="off">
+    <button class="btn-neon" type="submit">Replay Tape</button>
+  </form>
+
+  <div class="upcoming" style="margin-bottom:1.5rem;">
+    <h2>Archived reels</h2>
+    <ul>
+      {% for t in tapes %}
+      <li><a href="#" onclick="playTape(event, '{{ t.name }}')"><span class="slot-time">▶</span> {{ t.label }}</a>
+        <span class="slot-dj">({{ t.name }})</span></li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <div class="ticker-wrap">
+    <div class="ticker-label">TAPE PLAYBACK</div>
+    <div class="ticker-output" id="playback"><span class="ticker-empty">// no tape loaded //</span></div>
+  </div>
+  <p class="hint-text">Only archived station tapes can be replayed. Playback is read-only.</p>
+</section>
+<script>
+function playTape(ev, name) {
+  ev.preventDefault();
+  const tape = name || document.getElementById('tape').value;
+  const out = document.getElementById('playback');
+  out.textContent = 'loading...';
+  fetch('/transmission/archive/play?tape=' + encodeURIComponent(tape))
+    .then(r => r.text())
+    .then(t => { out.textContent = t; })
+    .catch(e => { out.textContent = 'playback error'; });
+}
+</script>
+{% endblock %}
