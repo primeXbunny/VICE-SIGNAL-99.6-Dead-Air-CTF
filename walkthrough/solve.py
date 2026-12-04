@@ -25,7 +25,14 @@ def main():
         timeout=10,
     )
     resp.raise_for_status()
-    match = re.search(r"ARC\{[^}]+\}", resp.text)
+
+    # The page is seeded with style-matched decoy ARC{...} tokens (HTML head
+    # comment, diagnostics, etc.) to trip up naive "grep the whole response"
+    # solvers. The REAL flag is only ever rendered inside the on-air ticker
+    # output box, so scope the search to that region.
+    anchor = resp.text.find("ticker-output")
+    region = resp.text[anchor:] if anchor != -1 else resp.text
+    match = re.search(r"ARC\{[^}]+\}", region)
     if not match:
         print("Flag not found. Response snippet:")
         print(resp.text[:2000])
