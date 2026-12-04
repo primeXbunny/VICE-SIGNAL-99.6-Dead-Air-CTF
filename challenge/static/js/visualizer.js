@@ -24,7 +24,10 @@
   function draw() {
     const w = canvas.width, h = canvas.height;
     ctx.clearRect(0, 0, w, h);
-    ctx.strokeStyle = noisy ? "#ff2fd6" : "#00f0ff";
+    const color = noisy ? "#ff2fd6" : "#00f0ff";
+    ctx.strokeStyle = color;
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 12;
     ctx.lineWidth = 2;
     ctx.beginPath();
     for (let x = 0; x < w; x++) {
