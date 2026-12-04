@@ -9,10 +9,11 @@
 
 | File | What it is |
 |---|---|
-| `WALKTHROUGH.md` | The full, creative, step-by-step A-to-Z solve — written as an investigation narrative, not just a payload dump. Covers reconnaissance, the decoy input form, reading the diagnostics log, confirming SSTI, the deliberate "textbook `Popen` payload fails here" twist, and the final escalation that recovers the flag. |
-| `WALKTHROUGH.pdf` | The same walkthrough, laid out as a styled, Vice-City-themed PDF — easier to read end to end, print, or hand to a co-organizer / judge who wants to verify the intended solve without running the exploit themselves. |
+| `WALKTHROUGH.md` | The full, creative, step-by-step A-to-Z solve (organizer answer key, includes the real flag) — written as an investigation narrative. Covers reconnaissance, the decoy input form, reading the diagnostics log, confirming the path-traversal / arbitrary file read in the archive player, the deliberate "the obvious flag path is a decoy" twist, reading the app source to find the hidden vault path, and recovering the real flag. Also catalogs every planted decoy. |
+| `WALKTHROUGH.pdf` | A **player-facing** styled, Vice-City-themed PDF that any normal player can follow end to end to solve the challenge. It does **not** print the real flag (shows a `<random>` placeholder), so it is safe to hand to players if you choose to run a guided event. |
 | `walkthrough_source.html` | The HTML/CSS source `WALKTHROUGH.pdf` is rendered from. Edit this (not the PDF directly) if the walkthrough content changes, then regenerate. |
-| `solve.py` | A reference exploit script. Run it against a live deployment (`python solve.py http://localhost:5000`) to confirm the challenge is solvable and recover the flag programmatically. |
+| `MANUAL_TESTING.md` | Organizer/QA checklist (includes the real flag): setup, the full intended solve by hand, every planted trap, and a pass/fail list to confirm the challenge is solvable and leaks nothing early. |
+| `solve.py` | A reference exploit script. Run it against a live deployment (`python solve.py http://localhost:5000`) to confirm the challenge is solvable and recover the real flag programmatically (reads the app source, parses the vault path, reads the flag). |
 
 ### Regenerating the PDF
 
